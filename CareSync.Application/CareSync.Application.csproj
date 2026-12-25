@@ -11,11 +11,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Common\" />
     <Folder Include="DTOs\" />
     <Folder Include="IServices\" />
     <Folder Include="MappingProfile\" />
-    <Folder Include="Specifications\" />
     <Folder Include="Params\" />
     <Folder Include="Services\" />
   </ItemGroup>

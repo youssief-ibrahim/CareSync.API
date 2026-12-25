@@ -10,6 +10,6 @@ namespace CareSync.Domain.Contracts
     public interface IUnitOfWork
     {
         IGenericRepository<T, TKey> GetRepository<T, TKey>() where T : BaseEntity<TKey>;
-        Task<int> SaveChangeAsync();
+        Task<int> SaveChangesAsync();
     }
 }
