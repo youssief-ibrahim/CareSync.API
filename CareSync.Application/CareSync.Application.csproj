@@ -1,0 +1,23 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CareSync.Domain\CareSync.Domain.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Common\" />
+    <Folder Include="DTOs\" />
+    <Folder Include="IServices\" />
+    <Folder Include="MappingProfile\" />
+    <Folder Include="Specifications\" />
+    <Folder Include="Params\" />
+    <Folder Include="Services\" />
+  </ItemGroup>
+
+</Project>
