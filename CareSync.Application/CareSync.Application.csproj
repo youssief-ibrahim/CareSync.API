@@ -11,10 +11,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="MappingProfile\" />
     <Folder Include="Params\" />
   </ItemGroup>
   <ItemGroup>
+	  <PackageReference Include="AutoMapper" Version="13.0.1" />
 	  <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
   </ItemGroup>
 

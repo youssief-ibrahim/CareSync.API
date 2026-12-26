@@ -6,6 +6,8 @@ using CareSync.Infrastructure.Repositories;
 using CareSync.Domain.Entities.user;
 using CareSync.Application.IServices;
 using CareSync.Infrastructure.Services;
+using CareSync.Application.MappingProfile;
+using CareSync.Application.Services;
 
 namespace CareSync.API.Extensions
 {
@@ -44,6 +46,8 @@ namespace CareSync.API.Extensions
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
             services.AddScoped<IAuthService, AuthService>();
+            services.AddScoped<IDepartmentService, DepartmentService>();
+            services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
             #endregion
 

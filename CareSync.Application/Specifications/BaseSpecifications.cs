@@ -14,7 +14,7 @@ namespace CareSync.Application.Specifications
         #region Criteria
         public Expression<Func<T, bool>>? Criteria { get; }
         //protected BaseSpecifications() { } 
-        protected BaseSpecifications(Expression<Func<T, bool>> criteria)
+        protected BaseSpecifications(Expression<Func<T, bool>>? criteria=null)
         {
             Criteria = criteria;
         }

@@ -1,5 +1,4 @@
 ﻿using CareSync.Application.Common;
-using CareSync.Application.Common.CareSync.Application.Common.CareSync.Application.Common;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CareSync.API.Controllers
