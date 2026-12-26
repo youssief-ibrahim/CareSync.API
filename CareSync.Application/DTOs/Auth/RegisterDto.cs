@@ -18,7 +18,9 @@ namespace CareSync.Application.DTOs.Auth
         public string Email { get; set; } = string.Empty;
 
         [Required]
-        [MinLength(8)]
+        [MinLength(8, ErrorMessage = "Password must be at least 8 characters.")]
+        [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+$",
+ErrorMessage = "Password must contain an uppercase letter, a lowercase letter, and a number.")]
         public string Password { get; set; } = string.Empty;
 
         [Required]

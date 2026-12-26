@@ -4,6 +4,8 @@ using CareSync.Domain.Contracts;
 using CareSync.Infrastructure.Data.DbContext;
 using CareSync.Infrastructure.Repositories;
 using CareSync.Domain.Entities.user;
+using CareSync.Application.IServices;
+using CareSync.Infrastructure.Services;
 
 namespace CareSync.API.Extensions
 {
@@ -41,6 +43,7 @@ namespace CareSync.API.Extensions
             #region Repository and UnitOfWork
 
             services.AddScoped<IUnitOfWork, UnitOfWork>();
+            services.AddScoped<IAuthService, AuthService>();
 
             #endregion
 

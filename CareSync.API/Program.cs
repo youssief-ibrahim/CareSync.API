@@ -1,12 +1,16 @@
 
+using System.Threading.Tasks;
 using CareSync.API.Extensions;
 using CareSync.API.Middleware;
+using CareSync.Domain.Entities.user;
+using CareSync.Infrastructure.Data;
+using Microsoft.AspNetCore.Identity;
 
 namespace CareSync.API
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -16,10 +20,20 @@ namespace CareSync.API
             // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
             builder.Services.AddApplicationServices(builder.Configuration);
-            builder.Services.AddSwaggerGen();
+            builder.Services.AddJwtAuthentication(builder.Configuration);
+            builder.Services.AddSwaggerDocumentation();
 
             var app = builder.Build();
+            using (var scope = app.Services.CreateScope())
+            {
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
 
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<ApplicationUser>>();
+
+                await SeederAsync.SeedRolesAsync(roleManager);
+
+                await SeederAsync.SeedAdminUserAsync(userManager);
+            }
             app.UseMiddleware<GlobalExceptionMiddleware>();
             // Configure the HTTP request pipeline.
             if (app.Environment.IsDevelopment())
@@ -29,7 +43,7 @@ namespace CareSync.API
             }
 
             app.UseHttpsRedirection();
-
+            app.UseAuthentication();
             app.UseAuthorization();
 
 

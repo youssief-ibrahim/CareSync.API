@@ -21,12 +21,11 @@ namespace CareSync.Infrastructure.Services
         private readonly IConfiguration configuration;
         private readonly IUnitOfWork unitOfWork;
 
-        public AuthService(
-            UserManager<ApplicationUser> userManager,
-            IConfiguration configuration)
+        public AuthService( UserManager<ApplicationUser> userManager,IConfiguration configuration,IUnitOfWork unitOfWork)
         {
             this.userManager = userManager;
             this.configuration = configuration;
+            this.unitOfWork = unitOfWork;
         }
 
         public async Task<Result<AuthDto>> RegisterAsync(RegisterDto dto)
@@ -35,13 +34,17 @@ namespace CareSync.Infrastructure.Services
             {
                 Email = dto.Email,
                 FullName = dto.FullName,
-                UserName = dto.Email
+                UserName = dto.Email.Split('@')[0]
             };
 
             var identityResult = await userManager.CreateAsync(user, dto.Password);
 
             if (!identityResult.Succeeded)
             {
+                if (identityResult.Errors.Any(e => e.Code == "DuplicateEmail" ||e.Code == "DuplicateUserName"))
+                {
+                   return Result<AuthDto>.Failure("Email is already registered.", ErrorType.Conflict);
+                }
                 return Result<AuthDto>.Failure( string.Join(", ", identityResult.Errors.Select(e => e.Description)), ErrorType.Validation);
             }
 
@@ -103,7 +106,7 @@ namespace CareSync.Infrastructure.Services
 
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
 
-            var expiresAt = DateTime.UtcNow.AddMinutes(int.Parse(configuration["JWT:DurationInMinutes"]!));
+            var expiresAt = DateTime.Now.AddMinutes(int.Parse(configuration["JWT:DurationInMinutes"]!));
 
             var token = new JwtSecurityToken(
                 issuer: configuration["JWT:Issuer"],
