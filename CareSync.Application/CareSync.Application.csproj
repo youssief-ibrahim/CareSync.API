@@ -11,11 +11,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="DTOs\" />
-    <Folder Include="IServices\" />
     <Folder Include="MappingProfile\" />
     <Folder Include="Params\" />
-    <Folder Include="Services\" />
+  </ItemGroup>
+  <ItemGroup>
+	  <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.26.0" />
   </ItemGroup>
 
 </Project>

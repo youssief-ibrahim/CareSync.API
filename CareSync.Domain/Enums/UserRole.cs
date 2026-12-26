@@ -8,8 +8,8 @@ namespace CareSync.Domain.Enums
 {
     public enum UserRole
     {
-        patient = 0,
-        doctor = 1,
-        admin = 2
+        Patient = 0,
+        Doctor = 1,
+        Admin = 2
     }
 }
