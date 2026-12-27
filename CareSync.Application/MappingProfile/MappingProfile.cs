@@ -2,9 +2,11 @@
 using CareSync.Application.DTOs.Department;
 using CareSync.Application.DTOs.Doctor;
 using CareSync.Application.DTOs.DoctorSchedule;
+using CareSync.Application.DTOs.Patient;
 using CareSync.Application.DTOs.Specialty;
 using CareSync.Domain.Entities.Departments;
 using CareSync.Domain.Entities.Doctors;
+using CareSync.Domain.Entities.Patients;
 
 namespace CareSync.Application.MappingProfile
 {
@@ -39,6 +41,19 @@ namespace CareSync.Application.MappingProfile
             #region DoctorSchedule Mapping
             CreateMap<DoctorSchedule, DoctorScheduleDto>();
             CreateMap<CreateOrUpdateDoctorScheduleDto, DoctorSchedule>();
+            #endregion
+
+            #region Patient Mapping
+            CreateMap<Patient, PatientDto>()
+                .ForMember(dest => dest.FullName, opt => opt.MapFrom(src => src.ApplicationUser.FullName))
+                .ForMember(dest => dest.Email, opt => opt.MapFrom(src => src.ApplicationUser.Email));
+
+            CreateMap<UpdatePatientDto, Patient>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.ApplicationUserId, opt => opt.Ignore())
+                .ForMember(dest => dest.ApplicationUser, opt => opt.Ignore())
+                .ForMember(dest => dest.Appointments, opt => opt.Ignore())
+                .ForMember(dest => dest.DoctorReviews, opt => opt.Ignore());
             #endregion
         }
     }
