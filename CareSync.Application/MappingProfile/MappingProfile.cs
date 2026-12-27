@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using CareSync.Application.DTOs.Department;
 using CareSync.Application.DTOs.Doctor;
+using CareSync.Application.DTOs.DoctorSchedule;
 using CareSync.Application.DTOs.Specialty;
 using CareSync.Domain.Entities.Departments;
 using CareSync.Domain.Entities.Doctors;
@@ -33,6 +34,11 @@ namespace CareSync.Application.MappingProfile
 
             CreateMap<CreateDoctorDto, Doctor>();
             CreateMap<UpdateDoctorDto, Doctor>();
+            #endregion
+
+            #region DoctorSchedule Mapping
+            CreateMap<DoctorSchedule, DoctorScheduleDto>();
+            CreateMap<CreateOrUpdateDoctorScheduleDto, DoctorSchedule>();
             #endregion
         }
     }
