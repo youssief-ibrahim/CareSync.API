@@ -76,15 +76,11 @@ namespace CareSync.Application.Services
             if (string.IsNullOrWhiteSpace(fileName) || fileName.Contains('/') || fileName.Contains('\\') || fileName.Contains(':'))
                 return Result<ImageDto>.Failure("Invalid image file name.", ErrorType.Validation);
 
-            var extension = Path.GetExtension(fileName).ToLowerInvariant();
-
-            if (!IsSupported(extension))
-                return Result<ImageDto>.Failure("Only JPG, JPEG, PNG and WEBP images are allowed.", ErrorType.Validation);
-
             var bytes = new byte[(int)length + 1];
             var count = await image.ReadAtLeastAsync(bytes, bytes.Length, throwOnEndOfStream: false);
+            var extension = DetectImageExtension(bytes.AsSpan(0, count));
 
-            if (count != length || !HasValidSignature(bytes.AsSpan(0, count), extension))
+            if (count != length || extension == null)
                 return Result<ImageDto>.Failure("Invalid image content or file size.", ErrorType.Validation);
 
             var directory = GetImageDirectory(folder);
@@ -127,24 +123,22 @@ namespace CareSync.Application.Services
             return Result<ImageDto>.Success(new ImageDto { PictureUrl = pictureUrl });
         }
 
-        private static bool IsSupported(string extension)
+        private static string? DetectImageExtension(ReadOnlySpan<byte> bytes)
         {
-            return extension is ".jpg" or ".jpeg" or ".png" or ".webp";
-        }
+            if (bytes.Length > 4 && bytes.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF }))
+                return ".jpg";
 
-        private static bool HasValidSignature(ReadOnlySpan<byte> bytes, string extension)
-        {
-            return extension switch
-            {
-                ".jpg" or ".jpeg" => bytes.Length > 4 && bytes.StartsWith(new byte[] { 0xFF, 0xD8, 0xFF }),
-                ".png" => bytes.Length >= 33 && bytes.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })
-                    && bytes.Slice(12, 4).SequenceEqual("IHDR"u8),
-                ".webp" => bytes.Length >= 20 && bytes.StartsWith("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8)
-                    && BinaryPrimitives.ReadUInt32LittleEndian(bytes.Slice(4, 4)) == bytes.Length - 8
-                    && (bytes.Slice(12, 4).SequenceEqual("VP8 "u8) || bytes.Slice(12, 4).SequenceEqual("VP8L"u8)
-                        || bytes.Slice(12, 4).SequenceEqual("VP8X"u8)),
-                _ => false
-            };
+            if (bytes.Length >= 33 && bytes.StartsWith(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A })
+                && bytes.Slice(12, 4).SequenceEqual("IHDR"u8))
+                return ".png";
+
+            if (bytes.Length >= 20 && bytes.StartsWith("RIFF"u8) && bytes.Slice(8, 4).SequenceEqual("WEBP"u8)
+                && BinaryPrimitives.ReadUInt32LittleEndian(bytes.Slice(4, 4)) == bytes.Length - 8
+                && (bytes.Slice(12, 4).SequenceEqual("VP8 "u8) || bytes.Slice(12, 4).SequenceEqual("VP8L"u8)
+                    || bytes.Slice(12, 4).SequenceEqual("VP8X"u8)))
+                return ".webp";
+
+            return null;
         }
 
         private string GetImageDirectory(string folder)
@@ -170,7 +164,7 @@ namespace CareSync.Application.Services
 
             var extension = Path.GetExtension(url);
 
-            if (!IsSupported(extension) || url.Length != prefix.Length + 32 + extension.Length)
+            if (extension is not (".jpg" or ".jpeg" or ".png" or ".webp") || url.Length != prefix.Length + 32 + extension.Length)
                 return;
 
             if (!Guid.TryParseExact(url.AsSpan(prefix.Length, 32), "N", out var guid))
