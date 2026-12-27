@@ -12,7 +12,14 @@ namespace CareSync.API
     {
         public static async Task Main(string[] args)
         {
-            var builder = WebApplication.CreateBuilder(args);
+            var builder = WebApplication.CreateBuilder(new WebApplicationOptions
+            {
+                Args = args,
+                WebRootPath = "wwwroot"
+            });
+
+            var webRootPath = Path.Combine(builder.Environment.ContentRootPath, "wwwroot");
+            builder.Environment.WebRootPath = Directory.CreateDirectory(webRootPath).FullName;
 
             // Add services to the container.
 
@@ -43,6 +50,8 @@ namespace CareSync.API
             }
 
             app.UseHttpsRedirection();
+            app.UseCors("AngularPolicy");
+            app.UseStaticFiles();
             app.UseAuthentication();
             app.UseAuthorization();
 

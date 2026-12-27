@@ -1,4 +1,5 @@
 using CareSync.Application.DTOs.Doctor;
+using CareSync.API.DTOs;
 using CareSync.Application.IServices;
 using CareSync.Application.Params;
 using Microsoft.AspNetCore.Authorization;
@@ -9,10 +10,12 @@ namespace CareSync.API.Controllers
     public class DoctorsController : BaseController
     {
         private readonly IDoctorService doctorService;
+        private readonly IImageService imageService;
 
-        public DoctorsController(IDoctorService doctorService)
+        public DoctorsController(IDoctorService doctorService, IImageService imageService)
         {
             this.doctorService = doctorService;
+            this.imageService = imageService;
         }
 
         [HttpGet]
@@ -27,6 +30,44 @@ namespace CareSync.API.Controllers
         public async Task<IActionResult> GetById(int id)
         {
             var result = await doctorService.GetByIdAsync(id);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpGet("me")]
+        public async Task<IActionResult> GetMyProfile()
+        {
+            var result = await doctorService.GetMyProfileAsync(User);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpPut("me")]
+        public async Task<IActionResult> UpdateMyProfile(UpdateDoctorProfileDto dto)
+        {
+            var result = await doctorService.UpdateMyProfileAsync(dto, User);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Doctor")]
+        [HttpPost("me/image")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> UploadMyImage([FromForm] UploadImageDto dto)
+        {
+            using var stream = dto.Image.OpenReadStream();
+            var result = await imageService.UploadDoctorImageAsync(null, User, stream, dto.Image.FileName, dto.Image.Length);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{id:int}/image")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> UploadImage(int id, [FromForm] UploadImageDto dto)
+        {
+            using var stream = dto.Image.OpenReadStream();
+            var result = await imageService.UploadDoctorImageAsync(id, User, stream, dto.Image.FileName, dto.Image.Length);
             return HandleResult(result);
         }
 

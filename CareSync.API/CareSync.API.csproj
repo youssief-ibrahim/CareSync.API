@@ -25,6 +25,7 @@
 
   <ItemGroup>
     <Folder Include="Factory\" />
+    <Folder Include="wwwroot\" />
   </ItemGroup>
 
 </Project>

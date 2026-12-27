@@ -15,6 +15,18 @@ namespace CareSync.API.Extensions
     {
         public static IServiceCollection AddApplicationServices(this IServiceCollection services, IConfiguration configuration)
         {
+            var allowedOrigins = configuration.GetSection("CorsSettings:AllowedOrigins").Get<string[]>() ?? [];
+
+            services.AddCors(options =>
+            {
+                options.AddPolicy("AngularPolicy", policy =>
+                {
+                    policy.WithOrigins(allowedOrigins)
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
+                });
+            });
+
             #region Database
 
             services.AddDbContext<CareSyncDbContext>(options =>
@@ -53,6 +65,16 @@ namespace CareSync.API.Extensions
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IAppointmentService, AppointmentService>();
             services.AddScoped<IDoctorReviewService, DoctorReviewService>();
+            services.AddScoped<IImageService>(provider =>
+            {
+                var environment = provider.GetRequiredService<IWebHostEnvironment>();
+                var webRootPath = string.IsNullOrWhiteSpace(environment.WebRootPath)
+                    ? Path.Combine(environment.ContentRootPath, "wwwroot")
+                    : environment.WebRootPath;
+
+                return new ImageService(provider.GetRequiredService<IUnitOfWork>(), webRootPath,
+                    provider.GetRequiredService<ILogger<ImageService>>());
+            });
             services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
             #endregion

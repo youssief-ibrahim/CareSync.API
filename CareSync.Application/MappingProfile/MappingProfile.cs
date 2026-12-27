@@ -39,6 +39,8 @@ namespace CareSync.Application.MappingProfile
 
             CreateMap<CreateDoctorDto, Doctor>();
             CreateMap<UpdateDoctorDto, Doctor>();
+            CreateMap<UpdateDoctorProfileDto, Doctor>(MemberList.Source)
+                .ForSourceMember(src => src.FullName, opt => opt.DoNotValidate());
             #endregion
 
             #region DoctorSchedule Mapping

@@ -1,6 +1,7 @@
 using CareSync.Application.Common;
 using CareSync.Application.DTOs.Doctor;
 using CareSync.Application.Params;
+using System.Security.Claims;
 
 namespace CareSync.Application.IServices
 {
@@ -9,6 +10,10 @@ namespace CareSync.Application.IServices
         Task<IReadOnlyList<DoctorDto>> GetAllAsync(DoctorParams doctorParams);
 
         Task<Result<DoctorDto>> GetByIdAsync(int id);
+
+        Task<Result<DoctorDto>> GetMyProfileAsync(ClaimsPrincipal user);
+
+        Task<Result> UpdateMyProfileAsync(UpdateDoctorProfileDto dto, ClaimsPrincipal user);
 
         Task<Result<DoctorDto>> CreateAsync(CreateDoctorDto dto);
 

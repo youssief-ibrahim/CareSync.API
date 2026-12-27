@@ -10,6 +10,7 @@ using CareSync.Domain.Entities.Doctors;
 using CareSync.Domain.Entities.user;
 using CareSync.Domain.Enums;
 using Microsoft.AspNetCore.Identity;
+using System.Security.Claims;
 using System.Transactions;
 
 namespace CareSync.Application.Services
@@ -46,6 +47,58 @@ namespace CareSync.Application.Services
                 return Result<DoctorDto>.Failure("Doctor not found.", ErrorType.NotFound);
 
             return Result<DoctorDto>.Success(mapper.Map<DoctorDto>(doctor));
+        }
+
+        public async Task<Result<DoctorDto>> GetMyProfileAsync(ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Result<DoctorDto>.Failure("Invalid user identifier.", ErrorType.Unauthorized);
+
+            var spec = new DoctorSpecifications(userId);
+            var doctor = await unitOfWork.GetRepository<Doctor, int>().GetWithSpecificationAsync(spec);
+
+            if (doctor == null)
+                return Result<DoctorDto>.Failure("Doctor not found.", ErrorType.NotFound);
+
+            return Result<DoctorDto>.Success(mapper.Map<DoctorDto>(doctor));
+        }
+
+        public async Task<Result> UpdateMyProfileAsync(UpdateDoctorProfileDto dto, ClaimsPrincipal user)
+        {
+            var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+            if (string.IsNullOrWhiteSpace(userId))
+                return Result.Failure("Invalid user identifier.", ErrorType.Unauthorized);
+
+            using var transaction = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
+
+            var spec = new DoctorSpecifications(userId);
+            var doctor = await unitOfWork.GetRepository<Doctor, int>().GetWithSpecificationAsync(spec);
+
+            if (doctor == null)
+                return Result.Failure("Doctor not found.", ErrorType.NotFound);
+
+            var applicationUser = doctor.ApplicationUser;
+            var fullName = dto.FullName.Trim();
+
+            if (applicationUser.FullName != fullName)
+            {
+                applicationUser.FullName = fullName;
+
+                var identityResult = await userManager.UpdateAsync(applicationUser);
+
+                if (!identityResult.Succeeded)
+                    return Result.Failure(GetErrors(identityResult), GetErrorType(identityResult));
+            }
+
+            mapper.Map(dto, doctor);
+            await unitOfWork.SaveChangesAsync();
+
+            transaction.Complete();
+
+            return Result.Success();
         }
 
         public async Task<Result<DoctorDto>> CreateAsync(CreateDoctorDto dto)

@@ -19,6 +19,12 @@ namespace CareSync.Application.Specifications
             AddInclude(d => d.Specialty.Department);
         }
 
+        public DoctorSpecifications(string userId) : base(d => d.ApplicationUserId == userId)
+        {
+            AddInclude(d => d.ApplicationUser);
+            AddInclude(d => d.Specialty.Department);
+        }
+
         public DoctorSpecifications(int id, bool includePatient = false) : base(d => d.Id == id)
         {
             AddInclude(d => d.ApplicationUser);

@@ -1,4 +1,5 @@
 ﻿using CareSync.Application.DTOs.Department;
+using CareSync.API.DTOs;
 using CareSync.Application.IServices;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -8,9 +9,12 @@ namespace CareSync.API.Controllers
     public class DepartmentsController : BaseController
     {
         private readonly IDepartmentService departmentService;
-        public DepartmentsController(IDepartmentService departmentService)
+        private readonly IImageService imageService;
+
+        public DepartmentsController(IDepartmentService departmentService, IImageService imageService)
         {
             this.departmentService = departmentService;
+            this.imageService = imageService;
         }
 
         [HttpGet]
@@ -26,6 +30,17 @@ namespace CareSync.API.Controllers
         {
             var result = await departmentService.GetByIdAsync(id);
 
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{id:int}/image")]
+        [Consumes("multipart/form-data")]
+        [RequestSizeLimit(6 * 1024 * 1024)]
+        public async Task<IActionResult> UploadImage(int id, [FromForm] UploadImageDto dto)
+        {
+            using var stream = dto.Image.OpenReadStream();
+            var result = await imageService.UploadDepartmentImageAsync(id, stream, dto.Image.FileName, dto.Image.Length);
             return HandleResult(result);
         }
 
