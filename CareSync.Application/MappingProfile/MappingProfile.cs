@@ -1,9 +1,11 @@
 ﻿using AutoMapper;
+using CareSync.Application.DTOs.Appointment;
 using CareSync.Application.DTOs.Department;
 using CareSync.Application.DTOs.Doctor;
 using CareSync.Application.DTOs.DoctorSchedule;
 using CareSync.Application.DTOs.Patient;
 using CareSync.Application.DTOs.Specialty;
+using CareSync.Domain.Entities.Appointments;
 using CareSync.Domain.Entities.Departments;
 using CareSync.Domain.Entities.Doctors;
 using CareSync.Domain.Entities.Patients;
@@ -54,6 +56,14 @@ namespace CareSync.Application.MappingProfile
                 .ForMember(dest => dest.ApplicationUser, opt => opt.Ignore())
                 .ForMember(dest => dest.Appointments, opt => opt.Ignore())
                 .ForMember(dest => dest.DoctorReviews, opt => opt.Ignore());
+            #endregion
+
+            #region Appointment Mapping
+            CreateMap<Appointment, AppointmentDto>()
+                .ForMember(dest => dest.DoctorName, opt => opt.MapFrom(src => src.Doctor.ApplicationUser.FullName))
+                .ForMember(dest => dest.PatientName, opt => opt.MapFrom(src => src.Patient.ApplicationUser.FullName));
+
+            CreateMap<CreateAppointmentDto, Appointment>(MemberList.Source);
             #endregion
         }
     }
