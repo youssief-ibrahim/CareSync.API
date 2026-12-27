@@ -33,6 +33,14 @@ namespace CareSync.API.Controllers
             return HandleResult(result);
         }
 
+        [Authorize(Roles = "Admin")]
+        [HttpGet("{id:int}/edit")]
+        public async Task<IActionResult> GetForEdit(int id)
+        {
+            var result = await doctorService.GetForEditAsync(id);
+            return HandleResult(result);
+        }
+
         [Authorize(Roles = "Doctor")]
         [HttpGet("me")]
         public async Task<IActionResult> GetMyProfile()

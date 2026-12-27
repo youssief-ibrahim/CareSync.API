@@ -8,6 +8,10 @@ namespace CareSync.Application.DTOs.Doctor
         public string FullName { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(200)]
+        public string FullNameAr { get; set; } = string.Empty;
+
+        [Required]
         [EmailAddress]
         [MaxLength(256)]
         [RegularExpression(@"^[^@\s]+@[^@\s]+\.[^@\s]+$", ErrorMessage = "Invalid email address.")]
@@ -15,7 +19,11 @@ namespace CareSync.Application.DTOs.Doctor
 
         [Required]
         [MaxLength(2000)]
-        public string Bio { get; set; } = string.Empty;
+        public string BioAr { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(2000)]
+        public string BioEn { get; set; } = string.Empty;
 
         [Range(0, int.MaxValue)]
         public int YearsOfExperience { get; set; }

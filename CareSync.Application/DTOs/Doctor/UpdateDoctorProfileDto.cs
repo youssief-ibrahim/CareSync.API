@@ -8,7 +8,15 @@ namespace CareSync.Application.DTOs.Doctor
         public string FullName { get; set; } = string.Empty;
 
         [Required]
+        [MaxLength(200)]
+        public string FullNameAr { get; set; } = string.Empty;
+
+        [Required]
         [MaxLength(2000)]
-        public string Bio { get; set; } = string.Empty;
+        public string BioAr { get; set; } = string.Empty;
+
+        [Required]
+        [MaxLength(2000)]
+        public string BioEn { get; set; } = string.Empty;
     }
 }

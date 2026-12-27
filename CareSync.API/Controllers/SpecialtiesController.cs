@@ -30,6 +30,14 @@ namespace CareSync.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [HttpGet("{id:int}/edit")]
+        public async Task<IActionResult> GetForEdit(int id)
+        {
+            var result = await specialtyService.GetForEditAsync(id);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpPost]
         public async Task<IActionResult> Create(CreateOrUpdateSpecialtyDto dto)
         {

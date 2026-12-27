@@ -10,8 +10,9 @@ namespace CareSync.Application.Specifications
     public class SpecialtyNameSpecifications : BaseSpecifications<Specialty, int>
     {
         public SpecialtyNameSpecifications(
-            string name, int departmentId, int? excludedId = null)
-            : base(s => s.Name == name && s.DepartmentId == departmentId && (excludedId == null || s.Id != excludedId))
+            string nameAr, string nameEn, int departmentId, int? excludedId = null)
+            : base(s => (s.NameAr == nameAr || s.NameEn == nameEn) &&
+                s.DepartmentId == departmentId && (excludedId == null || s.Id != excludedId))
         {
         }
     }

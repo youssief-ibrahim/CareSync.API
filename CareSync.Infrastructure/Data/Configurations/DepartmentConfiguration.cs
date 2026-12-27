@@ -13,17 +13,33 @@ namespace CareSync.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Department> builder)
         {
-            builder.Property(d => d.Name)
+            builder.Property(d => d.NameAr)
                 .IsRequired()
+                .IsUnicode()
                 .HasMaxLength(100);
 
-            builder.Property(d => d.Description)
+            builder.Property(d => d.NameEn)
+                .IsRequired()
+                .IsUnicode()
+                .HasMaxLength(100);
+
+            builder.Property(d => d.DescriptionAr)
+                .IsRequired()
+                .IsUnicode()
+                .HasMaxLength(1000);
+
+            builder.Property(d => d.DescriptionEn)
+                .IsRequired()
+                .IsUnicode()
                 .HasMaxLength(1000);
 
             builder.Property(d => d.PictureUrl)
                 .HasMaxLength(500);
 
-            builder.HasIndex(d => d.Name)
+            builder.HasIndex(d => d.NameAr)
+                .IsUnique();
+
+            builder.HasIndex(d => d.NameEn)
                 .IsUnique();
         }
     }

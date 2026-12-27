@@ -13,7 +13,19 @@ namespace CareSync.Infrastructure.Data.Configurations
     {
         public void Configure(EntityTypeBuilder<Doctor> builder)
         {
-            builder.Property(d => d.Bio)
+            builder.Property(d => d.FullNameAr)
+                .IsRequired()
+                .IsUnicode()
+                .HasMaxLength(200);
+
+            builder.Property(d => d.BioAr)
+                .IsRequired()
+                .IsUnicode()
+                .HasMaxLength(2000);
+
+            builder.Property(d => d.BioEn)
+                .IsRequired()
+                .IsUnicode()
                 .HasMaxLength(2000);
 
             builder.Property(d => d.PictureUrl)

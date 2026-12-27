@@ -49,20 +49,32 @@ namespace CareSync.Application.Services
             return Result<DoctorDto>.Success(mapper.Map<DoctorDto>(doctor));
         }
 
-        public async Task<Result<DoctorDto>> GetMyProfileAsync(ClaimsPrincipal user)
+        public async Task<Result<UpdateDoctorDto>> GetForEditAsync(int id)
+        {
+            var spec = new DoctorSpecifications(id);
+
+            var doctor = await unitOfWork.GetRepository<Doctor, int>().GetWithSpecificationAsync(spec);
+
+            if (doctor == null)
+                return Result<UpdateDoctorDto>.Failure("Doctor not found.", ErrorType.NotFound);
+
+            return Result<UpdateDoctorDto>.Success(mapper.Map<UpdateDoctorDto>(doctor));
+        }
+
+        public async Task<Result<DoctorProfileDto>> GetMyProfileAsync(ClaimsPrincipal user)
         {
             var userId = user.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
             if (string.IsNullOrWhiteSpace(userId))
-                return Result<DoctorDto>.Failure("Invalid user identifier.", ErrorType.Unauthorized);
+                return Result<DoctorProfileDto>.Failure("Invalid user identifier.", ErrorType.Unauthorized);
 
             var spec = new DoctorSpecifications(userId);
             var doctor = await unitOfWork.GetRepository<Doctor, int>().GetWithSpecificationAsync(spec);
 
             if (doctor == null)
-                return Result<DoctorDto>.Failure("Doctor not found.", ErrorType.NotFound);
+                return Result<DoctorProfileDto>.Failure("Doctor not found.", ErrorType.NotFound);
 
-            return Result<DoctorDto>.Success(mapper.Map<DoctorDto>(doctor));
+            return Result<DoctorProfileDto>.Success(mapper.Map<DoctorProfileDto>(doctor));
         }
 
         public async Task<Result> UpdateMyProfileAsync(UpdateDoctorProfileDto dto, ClaimsPrincipal user)

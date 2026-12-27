@@ -12,7 +12,9 @@ namespace CareSync.Domain.Entities.Doctors
 {
     public class Doctor : BaseEntity<int>
     {
-        public string Bio { get; set; } = string.Empty;
+        public string FullNameAr { get; set; } = string.Empty;
+        public string BioAr { get; set; } = string.Empty;
+        public string BioEn { get; set; } = string.Empty;
         public string? PictureUrl { get; set; }
         public int YearsOfExperience { get; set; }
         public decimal ConsultationFee { get; set; }

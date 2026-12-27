@@ -10,7 +10,9 @@ namespace CareSync.Application.Specifications
         }
 
         private DoctorSpecifications(DoctorParams doctorParams, string? name) : base(d =>
-            (string.IsNullOrEmpty(name) || d.ApplicationUser.FullName.Contains(name)) &&
+            (string.IsNullOrEmpty(name) || d.ApplicationUser.FullName.Contains(name) || d.FullNameAr.Contains(name) ||
+                d.Specialty.NameAr.Contains(name) || d.Specialty.NameEn.Contains(name) ||
+                d.Specialty.Department.NameAr.Contains(name) || d.Specialty.Department.NameEn.Contains(name)) &&
             (!doctorParams.DepartmentId.HasValue || d.Specialty.DepartmentId == doctorParams.DepartmentId) &&
             (!doctorParams.SpecialtyId.HasValue || d.SpecialtyId == doctorParams.SpecialtyId) &&
             (!doctorParams.IsAvailable.HasValue || d.IsAvailable == doctorParams.IsAvailable))

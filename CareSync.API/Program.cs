@@ -1,4 +1,5 @@
 
+using System.Globalization;
 using System.Threading.Tasks;
 using CareSync.API.Extensions;
 using CareSync.API.Middleware;
@@ -55,6 +56,19 @@ namespace CareSync.API
             app.UseAuthentication();
             app.UseAuthorization();
 
+
+            app.Use(async (context, next) =>
+            {
+                var language = context.Request.GetTypedHeaders().AcceptLanguage
+                    .Where(item => (item.Quality ?? 1) > 0)
+                    .OrderByDescending(item => item.Quality ?? 1)
+                    .Select(item => item.Value.ToString().ToLowerInvariant())
+                    .FirstOrDefault(value => value is "ar" or "ar-eg" or "en" or "en-us");
+
+                CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo(language is "ar" or "ar-eg" ? "ar" : "en");
+
+                await next(context);
+            });
 
             app.MapControllers();
 

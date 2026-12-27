@@ -9,8 +9,9 @@ namespace CareSync.Application.Specifications
 {
     public class DepartmentNameSpecifications : BaseSpecifications<Department, int>
     {
-        public DepartmentNameSpecifications(string name, int? excludedId = null)
-            : base(d => d.Name == name &&(excludedId == null || d.Id != excludedId))
+        public DepartmentNameSpecifications(string nameAr, string nameEn, int? excludedId = null)
+            : base(d => (d.NameAr == nameAr || d.NameEn == nameEn) &&
+                (excludedId == null || d.Id != excludedId))
         {
         }
     }

@@ -41,6 +41,16 @@ namespace CareSync.Application.Services
             return Result<SpecialtyDto>.Success( mapper.Map<SpecialtyDto>(specialty));
         }
 
+        public async Task<Result<CreateOrUpdateSpecialtyDto>> GetForEditAsync(int id)
+        {
+            var specialty = await unitOfWork.GetRepository<Specialty, int>().GetByIdAsync(id);
+
+            if (specialty == null)
+                return Result<CreateOrUpdateSpecialtyDto>.Failure("Specialty not found.", ErrorType.NotFound);
+
+            return Result<CreateOrUpdateSpecialtyDto>.Success( mapper.Map<CreateOrUpdateSpecialtyDto>(specialty));
+        }
+
         public async Task<Result<SpecialtyDto>> CreateAsync(CreateOrUpdateSpecialtyDto dto)
         {
             var department = await unitOfWork.GetRepository<Department, int>().GetByIdAsync(dto.DepartmentId);
@@ -48,7 +58,7 @@ namespace CareSync.Application.Services
             if (department == null)
                 return Result<SpecialtyDto>.Failure("Department not found.", ErrorType.NotFound);
 
-            var spec = new SpecialtyNameSpecifications( dto.Name, dto.DepartmentId);
+            var spec = new SpecialtyNameSpecifications(dto.NameAr, dto.NameEn, dto.DepartmentId);
 
             var exists = await unitOfWork.GetRepository<Specialty, int>().AnyAsync(spec);
 
@@ -78,7 +88,7 @@ namespace CareSync.Application.Services
             if (department == null)
                 return Result.Failure("Department not found.", ErrorType.NotFound);
 
-            var spec = new SpecialtyNameSpecifications(dto.Name, dto.DepartmentId, id);
+            var spec = new SpecialtyNameSpecifications(dto.NameAr, dto.NameEn, dto.DepartmentId, id);
 
             var exists = await unitOfWork .GetRepository<Specialty, int>() .AnyAsync(spec);
 

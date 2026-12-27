@@ -14,6 +14,8 @@ namespace CareSync.Application.IServices
 
         Task<Result<SpecialtyDto>> GetByIdAsync(int id);
 
+        Task<Result<CreateOrUpdateSpecialtyDto>> GetForEditAsync(int id);
+
         Task<Result<SpecialtyDto>> CreateAsync(CreateOrUpdateSpecialtyDto dto);
 
         Task<Result> UpdateAsync(int id, CreateOrUpdateSpecialtyDto dto);

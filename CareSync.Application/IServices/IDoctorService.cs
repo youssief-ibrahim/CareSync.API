@@ -11,7 +11,9 @@ namespace CareSync.Application.IServices
 
         Task<Result<DoctorDto>> GetByIdAsync(int id);
 
-        Task<Result<DoctorDto>> GetMyProfileAsync(ClaimsPrincipal user);
+        Task<Result<UpdateDoctorDto>> GetForEditAsync(int id);
+
+        Task<Result<DoctorProfileDto>> GetMyProfileAsync(ClaimsPrincipal user);
 
         Task<Result> UpdateMyProfileAsync(UpdateDoctorProfileDto dto, ClaimsPrincipal user);
 

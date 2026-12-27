@@ -9,8 +9,10 @@ namespace CareSync.Domain.Entities.Departments
 {
     public class Department:BaseEntity<int>
     {
-        public string Name { get; set; } = string.Empty;
-        public string Description { get; set; } = string.Empty;
+        public string NameAr { get; set; } = string.Empty;
+        public string NameEn { get; set; } = string.Empty;
+        public string DescriptionAr { get; set; } = string.Empty;
+        public string DescriptionEn { get; set; } = string.Empty;
         public string? PictureUrl { get; set; }
 
         public ICollection<Specialty> Specialties { get; set; }= new HashSet<Specialty>();

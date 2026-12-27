@@ -34,6 +34,14 @@ namespace CareSync.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
+        [HttpGet("{id:int}/edit")]
+        public async Task<IActionResult> GetForEdit(int id)
+        {
+            var result = await departmentService.GetForEditAsync(id);
+            return HandleResult(result);
+        }
+
+        [Authorize(Roles = "Admin")]
         [HttpPost("{id:int}/image")]
         [Consumes("multipart/form-data")]
         [RequestSizeLimit(6 * 1024 * 1024)]
