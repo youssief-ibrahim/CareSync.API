@@ -52,6 +52,7 @@ namespace CareSync.API.Extensions
             services.AddScoped<IDoctorScheduleService, DoctorScheduleService>();
             services.AddScoped<IPatientService, PatientService>();
             services.AddScoped<IAppointmentService, AppointmentService>();
+            services.AddScoped<IDoctorReviewService, DoctorReviewService>();
             services.AddAutoMapper(typeof(MappingProfile).Assembly);
 
             #endregion

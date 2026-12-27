@@ -2,6 +2,7 @@
 using CareSync.Application.DTOs.Appointment;
 using CareSync.Application.DTOs.Department;
 using CareSync.Application.DTOs.Doctor;
+using CareSync.Application.DTOs.DoctorReview;
 using CareSync.Application.DTOs.DoctorSchedule;
 using CareSync.Application.DTOs.Patient;
 using CareSync.Application.DTOs.Specialty;
@@ -64,6 +65,20 @@ namespace CareSync.Application.MappingProfile
                 .ForMember(dest => dest.PatientName, opt => opt.MapFrom(src => src.Patient.ApplicationUser.FullName));
 
             CreateMap<CreateAppointmentDto, Appointment>(MemberList.Source);
+            #endregion
+
+            #region DoctorReview Mapping
+            CreateMap<DoctorReview, DoctorReviewDto>()
+                .ForMember(dest => dest.DoctorName, opt => opt.MapFrom(src => src.Doctor.ApplicationUser.FullName))
+                .ForMember(dest => dest.PatientName, opt => opt.MapFrom(src => src.Patient.ApplicationUser.FullName));
+
+            CreateMap<CreateOrUpdateDoctorReviewDto, DoctorReview>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.DoctorId, opt => opt.Ignore())
+                .ForMember(dest => dest.Doctor, opt => opt.Ignore())
+                .ForMember(dest => dest.PatientId, opt => opt.Ignore())
+                .ForMember(dest => dest.Patient, opt => opt.Ignore())
+                .ForMember(dest => dest.CreatedAt, opt => opt.Ignore());
             #endregion
         }
     }
